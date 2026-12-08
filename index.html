@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Vantage Live</title>
+<style>
+:root{color-scheme:dark;--bg:#07090f;--fg:#f3f1ea;--soft:#a2abbd;--line:#2a3246;--amber:#ffb454;--panel:rgba(12,16,28,.78)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;overscroll-behavior:none}
+button,select{font:inherit;color:inherit}
+#stage{position:fixed;inset:0;background:#000;display:flex}
+.eye{position:relative;flex:1;overflow:hidden;min-width:0}
+.eye video,.eye canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#eyeR{display:none;border-inline-start:2px solid #000}
+body.split #eyeR{display:block}
+#top{position:fixed;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 8px;display:flex;gap:8px;align-items:center;background:linear-gradient(#000a,#0000);z-index:5}
+#top select,#top button{min-height:44px;border-radius:22px;border:1px solid #fff3;background:var(--panel);padding:0 14px;font-weight:650;font-size:14px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#top select{flex:1;min-width:0}
+#read{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);z-index:5;background:var(--panel);border:1px solid #fff2;border-radius:18px;padding:10px 14px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#read b{display:block;font-size:19px;line-height:1.2}
+#read span{display:block;font-size:13.5px;color:var(--soft);margin-top:3px;line-height:1.35}
+#bot{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:8px 0 calc(env(safe-area-inset-bottom,0px) + 10px);background:linear-gradient(#0000,#000c 40%)}
+#modes{display:flex;gap:8px;overflow-x:auto;padding:4px 10px 10px;scrollbar-width:none}
+#modes::-webkit-scrollbar{display:none}
+#modes button{flex:0 0 auto;min-height:46px;padding:0 16px;border-radius:23px;border:1px solid #fff3;background:var(--panel);font-weight:700;font-size:14.5px}
+#modes button[aria-pressed=true]{background:var(--fg);color:#0b0f1a;border-color:var(--fg)}
+#acts{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:0 10px}
+#acts button{min-height:48px;border-radius:16px;border:1px solid #fff3;background:var(--panel);font-weight:650;font-size:12.5px;line-height:1.15;padding:2px}
+#acts button[aria-pressed=true]{background:var(--amber);color:#1a1206;border-color:var(--amber)}
+#zoomw{display:none;padding:0 14px 8px;align-items:center;gap:10px;font-size:13px;color:var(--soft)}
+#zoomw input{flex:1;accent-color:var(--amber);height:34px}
+#start{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;justify-content:center;gap:14px;padding:calc(env(safe-area-inset-top,0px) + 24px) 22px calc(env(safe-area-inset-bottom,0px) + 24px);overflow:auto}
+#start h1{font-size:34px;line-height:1.05;margin:0;text-wrap:balance}
+#start p{margin:0;color:var(--soft);font-size:16px;line-height:1.45;max-width:60ch}
+#start ul{margin:0;padding-inline-start:20px;color:var(--fg);font-size:15.5px;line-height:1.5}
+#start .go{min-height:58px;border-radius:29px;border:0;background:var(--amber);color:#1a1206;font-weight:800;font-size:18px}
+#start .mark{width:54px;height:40px}
+#err{color:#ff9a8a;font-size:15px}
+#help{position:fixed;inset:0;z-index:15;background:#000c;display:none;align-items:flex-end}
+#help.on{display:flex}
+#help div{background:#10162a;border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom,0px) + 18px);width:100%;max-height:80%;overflow:auto}
+#help h2{margin:0 0 8px;font-size:20px}#help p{margin:6px 0;color:var(--soft);font-size:15px;line-height:1.45}#help button{min-height:48px;border-radius:24px;border:1px solid #fff3;background:#1a2238;padding:0 20px;font-weight:700;margin-top:10px}
+#heard{position:fixed;top:calc(env(safe-area-inset-top,0px) + 62px);left:50%;transform:translateX(-50%);z-index:6;background:var(--amber);color:#1a1206;font-weight:700;font-size:13.5px;border-radius:14px;padding:6px 12px;display:none;max-width:88%;text-align:center}
+</style>
+</head>
+<body>
+<div id="stage"><div class="eye" id="eyeL"><video id="v" playsinline muted autoplay></video><canvas id="c"></canvas></div><div class="eye" id="eyeR"><canvas id="c2"></canvas></div></div>
+<div id="top"><select id="cam" aria-label="Lens"></select><button id="flip" type="button" aria-label="Front or back camera">Flip</button><button id="q" type="button" aria-label="Help and voice commands">?</button></div>
+<div id="heard" role="status"></div>
+<div id="read" role="status" aria-live="polite"><b id="r1">Point at anything</b><span id="r2">Pick a view below, or turn on Voice and say its name.</span></div>
+<div id="bot"><div id="zoomw"><span>Zoom</span><input id="zoom" type="range" aria-label="Zoom"><span id="zv">1x</span></div><div id="modes" role="toolbar" aria-label="Views"></div>
+<div id="acts"><button id="bFreeze" type="button" aria-pressed="false">Freeze</button><button id="bVoice" type="button" aria-pressed="false">Voice</button><button id="bSay" type="button">Tell me</button><button id="bSplit" type="button" aria-pressed="false">Headset</button><button id="bShot" type="button">Photo</button></div></div>
+<div id="help"><div><h2>Vantage Live: a prototype</h2><p><b style="color:#f3f1ea">Say or tap:</b> plain, colour, edges, light, motion, sound, level, grid. Also: freeze, go, photo, zoom in, zoom out, next lens, flip, headset, tell me.</p><p>Everything here is measured on your device from the camera, the microphone and the tilt sensor. Nothing is sent anywhere. There is no AI in this page yet: to have Vantage explain what you see, take a Photo, save it, and open it in Vantage.</p><p>"Light" shows brightness in false colour. It is not a heat camera. Sound level is not calibrated. Colour depends on the lighting.</p><p>Headset: with headphones on, voice and answers use them. "Headset" also splits the picture in two for a phone viewer.</p><button id="hx" type="button">Close</button> <a id="vlink" href="https://claude.ai/artifact/9ccb5JnzrqzptZvYmKi8vT" target="_blank" rel="noopener" style="color:#ffb454;font-weight:700;margin-inline-start:12px">Open Vantage</a></div></div>
+<div id="start"><svg class="mark" viewBox="0 0 110 80" aria-hidden="true"><path d="M8 72 L38 20 L54 44 L70 14 L104 72 Z" fill="none" stroke="#ff6b3d" stroke-width="7" stroke-linejoin="round"/></svg><h1>Vantage Live</h1><p>A prototype. Your camera becomes the instrument: change the view and the camera changes; move the camera and the reading changes; speak and both follow.</p><ul><li>Colour and its wavelength at the centre</li><li>Edges, brightness map, what is moving</li><li>Sound: pitch, note and level</li><li>Level and tilt, lens and zoom</li><li>Voice commands, spoken answers, headset view</li></ul><p id="err" role="alert"></p><button class="go" id="go" type="button">Start the camera</button><p style="font-size:13.5px">Runs on this device. Nothing is recorded or sent.</p></div>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)},v=$('v'),c=$('c'),g=c.getContext('2d'),c2=$('c2'),g2=c2.getContext('2d'),pc=document.createElement('canvas'),pg=pc.getContext('2d',{willReadFrequently:true});
+var MODES=[['plain','Plain'],['colour','Colour'],['edges','Edges'],['light','Light'],['motion','Motion'],['sound','Sound'],['level','Level'],['grid','Grid']];
+var S={mode:'plain',frozen:false,split:false,voice:false,facing:'environment',dev:'',zoom:1},stream=null,track=null,prev=null,an=null,fd=null,actx=null,tilt={b:null,g:null},say1='Point at anything',say2='',rec=null,PW=160,PH=120;
+// ---------- state: one place, every control reads and writes it
+function setMode(m,by){if(!MODES.some(function(q){return q[0]===m;}))return;S.mode=m;prev=null;sync();if(m==='sound')micOn();if(m==='level')tiltOn();if(by==='voice')speak(MODES.filter(function(q){return q[0]===m;})[0][1]);}
+function sync(){[].forEach.call($('modes').children,function(b){b.setAttribute('aria-pressed',b.dataset.m===S.mode?'true':'false');if(b.dataset.m===S.mode)try{b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});}catch(e){}});$('bFreeze').setAttribute('aria-pressed',S.frozen);$('bFreeze').textContent=S.frozen?'Go':'Freeze';$('bVoice').setAttribute('aria-pressed',S.voice);$('bSplit').setAttribute('aria-pressed',S.split);document.body.classList.toggle('split',S.split);try{history.replaceState(null,'','#'+S.mode);}catch(e){}}
+MODES.forEach(function(q){var b=document.createElement('button');b.type='button';b.textContent=q[1];b.dataset.m=q[0];b.onclick=function(){setMode(q[0],'tap');};$('modes').appendChild(b);});
+// ---------- camera, lenses, zoom
+function stop(){if(stream){stream.getTracks().forEach(function(t){t.stop();});stream=null;}}
+function startCam(){stop();var vc=S.dev?{deviceId:{exact:S.dev}}:{facingMode:{ideal:S.facing}};vc.width={ideal:1280};vc.height={ideal:720};return navigator.mediaDevices.getUserMedia({video:vc,audio:false}).then(function(s){stream=s;v.srcObject=s;track=s.getVideoTracks()[0];return v.play().catch(function(){});}).then(listCams).then(zoomSetup);}
+function listCams(){return navigator.mediaDevices.enumerateDevices().then(function(D){var L=D.filter(function(d){return d.kind==='videoinput';}),sel=$('cam'),cur=track&&track.getSettings?track.getSettings().deviceId:'';sel.textContent='';L.forEach(function(d,i){var o=document.createElement('option');o.value=d.deviceId;o.textContent=lensName(d.label,i);if(d.deviceId===cur)o.selected=true;sel.appendChild(o);});sel.style.display=L.length>1?'':'none';});}
+function lensName(l,i){l=String(l||'');if(/ultra/i.test(l))return 'Ultra wide lens';if(/tele/i.test(l))return 'Telephoto lens';if(/front|user|face/i.test(l))return 'Front camera';if(/triple|dual/i.test(l))return 'Auto lens (back)';if(/back|rear|environment/i.test(l))return 'Wide lens (back)';return l||('Camera '+(i+1));}
+$('cam').onchange=function(){S.dev=$('cam').value;startCam().catch(fail);};
+$('flip').onclick=function(){S.dev='';S.facing=S.facing==='environment'?'user':'environment';startCam().catch(fail);};
+function nextLens(){var s=$('cam');if(s.options.length<2)return;s.selectedIndex=(s.selectedIndex+1)%s.options.length;s.onchange();}
+function zoomSetup(){var w=$('zoomw'),z=$('zoom'),cap=track&&track.getCapabilities?track.getCapabilities():{};if(cap&&cap.zoom&&cap.zoom.max>cap.zoom.min){w.style.display='flex';z.min=cap.zoom.min;z.max=Math.min(cap.zoom.max,10);z.step=cap.zoom.step||0.1;z.value=S.zoom=Math.max(cap.zoom.min,1);S.hard=true;}else{w.style.display='flex';z.min=1;z.max=4;z.step=0.1;z.value=S.zoom=1;S.hard=false;}applyZoom();}
+function applyZoom(){$('zv').textContent=(Math.round(S.zoom*10)/10)+'x';if(S.hard&&track){try{track.applyConstraints({advanced:[{zoom:S.zoom}]});}catch(e){}v.style.transform='';}else v.style.transform='scale('+S.zoom+')';}
+$('zoom').oninput=function(){S.zoom=+$('zoom').value;applyZoom();};
+function zoomBy(k){var z=$('zoom');S.zoom=Math.max(+z.min,Math.min(+z.max,S.zoom*k));z.value=S.zoom;applyZoom();}
+// ---------- sound and tilt
+function micOn(){if(an)return Promise.resolve();return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false}}).then(function(s){actx=new (window.AudioContext||window.webkitAudioContext)();var src=actx.createMediaStreamSource(s);an=actx.createAnalyser();an.fftSize=2048;src.connect(an);fd=new Uint8Array(an.frequencyBinCount);}).catch(function(){say1='The microphone is off';say2='Allow the microphone to see sound.';});}
+function tiltOn(){if(tiltOn.on)return;var add=function(){tiltOn.on=true;window.addEventListener('deviceorientation',function(e){tilt.b=e.beta;tilt.g=e.gamma;});};try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().then(function(r){if(r==='granted')add();}).catch(function(){});else add();}catch(e){}}
+// ---------- colour names and wavelength
+var CN=[['red',0],['orange',28],['yellow',55],['lime green',90],['green',125],['teal',165],['cyan',185],['sky blue',205],['blue',230],['violet',268],['purple',290],['magenta',315],['pink',340],['red',360]];
+function colour(r,gn,b){var mx=Math.max(r,gn,b),mn=Math.min(r,gn,b),d=mx-mn,l=(mx+mn)/510,s=d===0?0:d/(255-Math.abs(mx+mn-255)),h=0;if(d){if(mx===r)h=((gn-b)/d)%6;else if(mx===gn)h=(b-r)/d+2;else h=(r-gn)/d+4;h*=60;if(h<0)h+=360;}var name;if(l<0.12)name='black';else if(l>0.9&&s<0.25)name='white';else if(s<0.14)name=l<0.4?'dark grey':l<0.7?'grey':'light grey';else{name=CN[0][0];var bd=999;CN.forEach(function(q){var dd=Math.abs(q[1]-h);if(dd<bd){bd=dd;name=q[0];}});if(name==='orange'&&l<0.33)name='brown';else if(l<0.25)name='dark '+name;else if(l>0.75)name='pale '+name;}
+ var wl=null;if(s>=0.35&&l>0.15&&l<0.85&&h<=270){wl=Math.round(h<=60?645-h*(65/60):h<=120?580-(h-60)*(45/60):h<=180?535-(h-120)*(45/60):h<=240?490-(h-180)*(30/60):460-(h-240)*(40/30));}
+ return {name:name,hex:'#'+[r,gn,b].map(function(x){return ('0'+Math.round(x).toString(16)).slice(-2);}).join(''),wl:wl,sat:s,h:h};}
+var NOTES=['C','C sharp','D','E flat','E','F','F sharp','G','A flat','A','B flat','B'];
+function note(f){if(!f||f<30)return '';var n=Math.round(12*Math.log2(f/440))+69;return NOTES[((n%12)+12)%12]+' '+(Math.floor(n/12)-1);}
+// ---------- the loop
+function fit(){var r=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r);}if(S.split){if(c2.width!==c.width||c2.height!==c.height){c2.width=c.width;c2.height=c.height;}}return [c.width,c.height,r];}
+function cover(vw,vh,W,H){var sc=Math.max(W/vw,H/vh)*(S.hard?1:S.zoom),dw=vw*sc,dh=vh*sc;return [(W-dw)/2,(H-dh)/2,dw,dh];}
+var HEAT=[[0,0,60],[30,0,140],[120,0,160],[200,40,90],[250,120,20],[255,210,60],[255,255,230]];
+function heat(t){t=Math.max(0,Math.min(0.999,t))*(HEAT.length-1);var i=Math.floor(t),f=t-i,a=HEAT[i],b=HEAT[i+1];return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f];}
+function frame(){requestAnimationFrame(frame);if(!v.videoWidth)return;var F=fit(),W=F[0],H=F[1],r=F[2];if(S.frozen&&S.mode!=='sound'&&S.mode!=='level'){mirror();return;}
+ var vw=v.videoWidth,vh=v.videoHeight,cv=cover(vw,vh,W,H);PH=Math.round(PW*H/W);if(pc.width!==PW||pc.height!==PH){pc.width=PW;pc.height=PH;prev=null;}
+ var pcv=cover(vw,vh,PW,PH);pg.drawImage(v,pcv[0],pcv[1],pcv[2],pcv[3]);var id=pg.getImageData(0,0,PW,PH),d=id.data,n=PW*PH,m=S.mode;
+ g.clearRect(0,0,W,H);if(S.frozen||S.split||m==='edges'||m==='light'||m==='motion')g.drawImage(v,cv[0],cv[1],cv[2],cv[3]);
+ if(m==='colour'){var cx=PW>>1,cy=PH>>1,R=0,G=0,B=0,k=0;for(var y=cy-3;y<=cy+3;y++)for(var x=cx-3;x<=cx+3;x++){var i=(y*PW+x)*4;R+=d[i];G+=d[i+1];B+=d[i+2];k++;}R/=k;G/=k;B/=k;var C=colour(R,G,B),s=Math.min(W,H)*0.09;g.lineWidth=5*r;g.strokeStyle='#fff';g.strokeRect(W/2-s,H/2-s,s*2,s*2);g.lineWidth=2*r;g.strokeStyle='#000';g.strokeRect(W/2-s-3*r,H/2-s-3*r,s*2+6*r,s*2+6*r);g.fillStyle=C.hex;g.fillRect(W/2-s,H/2+s+10*r,s*2,s*0.7);g.strokeStyle='#fff';g.lineWidth=2*r;g.strokeRect(W/2-s,H/2+s+10*r,s*2,s*0.7);say1=C.name.charAt(0).toUpperCase()+C.name.slice(1)+'  '+C.hex;say2=C.wl?'Close to light of about '+C.wl+' nanometres. Depends on the lighting.':C.sat<0.14?'No single colour: a mix of all wavelengths.':'A mixed colour: no single wavelength makes it.';}
+ else if(m==='edges'||m==='light'||m==='motion'){var L=new Float32Array(n),i2;for(i2=0;i2<n;i2++)L[i2]=(d[i2*4]*0.299+d[i2*4+1]*0.587+d[i2*4+2]*0.114);var out=pg.createImageData(PW,PH),o=out.data;
+  if(m==='edges'){var cnt=0;for(var y2=1;y2<PH-1;y2++)for(var x2=1;x2<PW-1;x2++){var p=y2*PW+x2,gx=-L[p-PW-1]-2*L[p-1]-L[p+PW-1]+L[p-PW+1]+2*L[p+1]+L[p+PW+1],gy=-L[p-PW-1]-2*L[p-PW]-L[p-PW+1]+L[p+PW-1]+2*L[p+PW]+L[p+PW+1],e=Math.min(255,Math.sqrt(gx*gx+gy*gy)*0.9);if(e>70)cnt++;o[p*4]=e;o[p*4+1]=e;o[p*4+2]=e;o[p*4+3]=255;}pg.putImageData(out,0,0);g.fillStyle='#000';g.fillRect(0,0,W,H);g.imageSmoothingEnabled=true;g.drawImage(pc,0,0,W,H);var pe=Math.round(cnt/n*100);say1='Edges: '+pe+' in 100 points are on a line';say2=pe>18?'A busy scene with much detail.':pe>6?'Clear shapes with open areas.':'A calm scene: few lines.';}
+  else if(m==='light'){var mn=255,mx=0,sum=0;for(i2=0;i2<n;i2++){var q=L[i2];if(q<mn)mn=q;if(q>mx)mx=q;sum+=q;var hc=heat(q/255);o[i2*4]=hc[0];o[i2*4+1]=hc[1];o[i2*4+2]=hc[2];o[i2*4+3]=255;}pg.putImageData(out,0,0);g.drawImage(pc,0,0,W,H);var av=Math.round(sum/n/2.55);say1='Brightness: '+av+' out of 100';say2='Darkest '+Math.round(mn/2.55)+', brightest '+Math.round(mx/2.55)+'. False colour shows brightness, not heat.';}
+  else{var mv=0;if(prev){for(i2=0;i2<n;i2++){var df=Math.abs(L[i2]-prev[i2]);if(df>26){mv++;o[i2*4]=255;o[i2*4+1]=180;o[i2*4+2]=84;o[i2*4+3]=210;}else o[i2*4+3]=0;}pg.putImageData(out,0,0);g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,0,W,H);g.drawImage(pc,0,0,W,H);}prev=L;var pm=Math.round(mv/n*100);say1=pm<1?'Nothing is moving':'Moving: '+pm+' in 100 of the picture';say2=pm>40?'The camera itself is probably moving. Hold it still.':'Orange marks what changed since the last moment.';}}
+ else if(m==='sound'){if(an){an.getByteFrequencyData(fd);var bi=0,bv=0,tot=0,N=fd.length,use=Math.floor(N*0.5),bw=W/64;for(var j=2;j<use;j++){tot+=fd[j];if(fd[j]>bv){bv=fd[j];bi=j;}}g.fillStyle='rgba(0,0,0,.5)';g.fillRect(0,H*0.3,W,H*0.36);for(var b2=0;b2<64;b2++){var a0=Math.floor(Math.pow(b2/64,2)*use)+2,a1=Math.max(a0+1,Math.floor(Math.pow((b2+1)/64,2)*use)+2),mxv=0;for(var z=a0;z<a1&&z<N;z++)if(fd[z]>mxv)mxv=fd[z];var hh=mxv/255*H*0.32;g.fillStyle='hsl('+(30+b2*4)+',90%,62%)';g.fillRect(b2*bw+1,H*0.64-hh,bw-2,hh);}var hz=Math.round(bi*actx.sampleRate/an.fftSize),lvl=Math.round(tot/use/2.55);if(bv<60){say1='Quiet';say2='Make a sound: speak, clap, play a note.';}else{say1='Loudest at '+hz+' hertz'+(note(hz)?'  ·  '+note(hz):'');say2='Level '+lvl+' out of 100 (not calibrated). '+(hz<250?'A low sound.':hz<2000?'In the range of speech.':'A high sound.');}}}
+ else if(m==='level'){g.strokeStyle='#fff8';g.lineWidth=2*r;g.beginPath();g.moveTo(W*0.1,H/2);g.lineTo(W*0.9,H/2);g.stroke();if(tilt.g!==null){var roll=tilt.g,pitch=tilt.b-90,ok=Math.abs(roll)<1.5;g.save();g.translate(W/2,H/2);g.rotate(-roll*Math.PI/180);g.strokeStyle=ok?'#7fd69a':'#ffb454';g.lineWidth=5*r;g.beginPath();g.moveTo(-W*0.4,0);g.lineTo(W*0.4,0);g.stroke();g.restore();say1=ok?'Level':'Tilted '+Math.abs(Math.round(roll))+' degrees to the '+(roll>0?'right':'left');say2='Leaning '+Math.abs(Math.round(pitch))+' degrees '+(pitch>0?'back':'forward')+' from upright.';}else{say1='Level';say2='Tap Level again and allow motion, or this device has no tilt sensor.';}}
+ else if(m==='grid'){g.strokeStyle='#fffb';g.lineWidth=1.5*r;g.beginPath();[1/3,2/3].forEach(function(t){g.moveTo(W*t,0);g.lineTo(W*t,H);g.moveTo(0,H*t);g.lineTo(W,H*t);});g.stroke();g.beginPath();g.arc(W/2,H/2,8*r,0,7);g.stroke();say1='Thirds';say2='Put what matters where two lines cross.';}
+ else{say1='Point at anything';say2='Pick a view below, or turn on Voice and say its name.';}
+ if($('r1').textContent!==say1)$('r1').textContent=say1;if($('r2').textContent!==say2)$('r2').textContent=say2;mirror();}
+function mirror(){if(S.split){g2.clearRect(0,0,c2.width,c2.height);g2.drawImage(c,0,0);}}
+// ---------- actions
+$('bFreeze').onclick=function(){S.frozen=!S.frozen;sync();};
+$('bSplit').onclick=function(){S.split=!S.split;sync();};
+$('bSay').onclick=function(){speak(say1+'. '+say2);};
+$('q').onclick=function(){$('help').classList.add('on');};$('hx').onclick=function(){$('help').classList.remove('on');};
+$('bShot').onclick=shot;
+function shot(){var o=document.createElement('canvas'),W=c.width,H=c.height;o.width=W;o.height=H;var og=o.getContext('2d'),cv=cover(v.videoWidth,v.videoHeight,W,H);og.drawImage(v,cv[0],cv[1],cv[2],cv[3]);og.drawImage(c,0,0);o.toBlob(function(b){if(!b)return;var f=new File([b],'vantage-live.jpg',{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'Vantage Live'}).catch(function(){});}else{var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='vantage-live.jpg';document.body.appendChild(a);a.click();a.remove();}heard('Photo taken. Save it, then open it in Vantage.');},'image/jpeg',0.92);}
+function speak(t){try{var u=new SpeechSynthesisUtterance(String(t).replace(/#[0-9a-f]{6}/i,''));u.rate=1;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+var ht=0;function heard(t){var h=$('heard');h.textContent=t;h.style.display='block';clearTimeout(ht);ht=setTimeout(function(){h.style.display='none';},2600);}
+// ---------- voice: the same commands as the buttons
+function command(t){t=' '+String(t).toLowerCase()+' ';var hit=false;MODES.forEach(function(q){if(!hit&&t.indexOf(' '+q[0])>=0){setMode(q[0],'voice');hit=true;}});if(hit)return true;if(/ color| colour/.test(t)){setMode('colour','voice');return true;}if(/ edge| line/.test(t)){setMode('edges','voice');return true;}if(/bright|heat/.test(t)){setMode('light','voice');return true;}if(/ mov/.test(t)){setMode('motion','voice');return true;}if(/ tilt/.test(t)){setMode('level','voice');return true;}if(/freeze|stop|hold/.test(t)){S.frozen=true;sync();return true;}if(/ go |resume|continue|unfreeze/.test(t)){S.frozen=false;sync();return true;}if(/photo|picture|capture/.test(t)){shot();return true;}if(/zoom in|closer/.test(t)){zoomBy(1.5);return true;}if(/zoom out|wider|back out/.test(t)){zoomBy(1/1.5);return true;}if(/next lens|other lens|change lens/.test(t)){nextLens();return true;}if(/flip/.test(t)){$('flip').onclick();return true;}if(/headset|split/.test(t)){S.split=!S.split;sync();return true;}if(/tell me|what is|what's|read/.test(t)){speak(say1+'. '+say2);return true;}return false;}
+window.__cmd=command;window.__state=S;
+$('bVoice').onclick=function(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){heard('This browser has no voice recognition. The buttons do the same.');return;}if(S.voice){S.voice=false;try{rec.stop();}catch(e){}sync();return;}rec=new SR();rec.continuous=true;rec.interimResults=false;rec.lang='en-US';rec.onresult=function(e){var t=e.results[e.results.length-1][0].transcript;heard((command(t)?'Heard: ':'Not a command: ')+t.trim());};rec.onend=function(){if(S.voice)try{rec.start();}catch(e){}};rec.onerror=function(e){if(e.error==='not-allowed'||e.error==='service-not-allowed'){S.voice=false;sync();heard('Voice was not allowed.');}};try{rec.start();S.voice=true;sync();heard('Listening. Say: colour, edges, sound, freeze, photo.');}catch(e){}};
+// ---------- start
+function fail(e){$('start').style.display='flex';$('err').textContent=!navigator.mediaDevices?'This page must be opened over a secure (https) address for the camera to work.':(e&&e.name==='NotAllowedError')?'The camera was not allowed. Allow it in the browser settings, then try again.':'The camera could not start: '+((e&&e.message)||'unknown reason');}
+$('go').onclick=function(){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){fail();return;}$('err').textContent='';startCam().then(function(){$('start').style.display='none';var h=(location.hash||'').slice(1);if(h)setMode(h,'link');else sync();requestAnimationFrame(frame);}).catch(fail);};
+window.addEventListener('hashchange',function(){var h=(location.hash||'').slice(1);if(h&&h!==S.mode)setMode(h,'link');});
+document.addEventListener('visibilitychange',function(){if(document.hidden)stop();else if($('start').style.display==='none')startCam().catch(fail);});
+})();
+</script>
+</body>
+</html>
