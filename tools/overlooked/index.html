@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="What research has skipped: options that were passed over, counted from the published record and explained in plain words.">
+<style>*,*::before,*::after{box-sizing:border-box}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Overlooked</title>
+<style>
+:root{--bg:#f4f2ec;--fg:#1c1b18;--mut:#6a665c;--line:#d9d5ca;--card:#fff;--acc:#b23a1e;--ok:#1f6b45}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171613;--fg:#efece4;--mut:#a39e92;--line:#35332d;--card:#211f1b;--acc:#f08a6b;--ok:#6fcf9c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171613;--fg:#efece4;--mut:#a39e92;--line:#35332d;--card:#211f1b;--acc:#f08a6b;--ok:#6fcf9c;color-scheme:dark}
+html,body{background:var(--bg)}
+body{color:var(--fg);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;padding-inline:18px;padding-block:20px 48px;max-width:760px;margin-inline:auto}
+h1{font-size:27px;line-height:1.15;margin:4px 0 6px;text-wrap:balance}
+h2{font-size:17px;line-height:1.3;margin:4px 0 6px;text-wrap:balance}
+p{margin:6px 0}
+.k{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin:0}
+.sub{color:var(--mut);font-size:14.5px}
+.stat{display:flex;align-items:center;gap:8px;font-size:14.5px;margin:10px 0 2px;flex-wrap:wrap}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--mut);flex:none}
+.dot.on{background:var(--ok)}
+.nums{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.nums div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 13px;flex:1 1 96px;min-width:0}
+.nums b{display:block;font-size:25px;line-height:1.1;font-variant-numeric:tabular-nums}
+.nums span{font-size:12.5px;color:var(--mut)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 10px}
+button{font:inherit;font-size:15px;font-weight:600;padding:9px 15px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;min-height:42px}
+button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;min-width:0;overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);margin-right:8px}
+.plain{font-size:16px;line-height:1.5;margin:8px 0}
+.lab{font-size:12.5px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:10px 0 2px}
+.row{font-size:14px;margin:7px 0 0;font-variant-numeric:tabular-nums}
+.tr{height:7px;border-radius:4px;background:var(--line);margin-top:3px;overflow:hidden}
+.tr i{display:block;height:100%;background:var(--fg);border-radius:4px}
+.hot{color:var(--acc);font-weight:700}
+a{color:inherit}
+details summary{cursor:pointer;font-weight:600;font-size:14px;margin-top:8px}
+ol{padding-left:20px;margin:6px 0}
+li{margin:6px 0}
+</style>
+</head>
+<body>
+
+<p class="k">Overlooked · updated through the day</p>
+<h1>What research has skipped</h1>
+<p class="sub">A machine reads the published record around the clock and looks for options that were passed over: close relatives of things that work, results that were praised but not followed, and links between fields. Everything here is a question for researchers. None of it is advice, and none of it says that something works.</p>
+<div class="stat"><span class="dot" id="dot"></span><span id="status">Loading…</span></div>
+<div class="nums" id="nums"></div>
+<div class="tabs" role="group" aria-label="View"><button id="t0" aria-pressed="true">Findings</button><button id="t1" aria-pressed="false">Cases</button><button id="t2" aria-pressed="false">Track record</button><button id="t3" aria-pressed="false">How it works</button></div>
+<div id="view"></div>
+<p class="sub" style="margin-top:28px">Counts come from OpenAlex and PubMed. Each finding lists its sources so anyone can repeat the search. Made with Agent Floor.</p>
+<script>
+(function(){
+var S={tab:0,state:{},cases:[],finds:[],fixes:[],ready:false,err:''};
+var KIND={blind:'Blind spot',unfollowed:'Praised, not followed',link:'Connection',exam:'History test'};
+function $(i){return document.getElementById(i);}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=String(x);return e;}
+function ago(ms){if(!ms)return 'never';var m=Math.round((Date.now()-ms)/60000);if(m<1)return 'just now';if(m<60)return m+' min ago';var h=Math.round(m/60);if(h<48)return h+' h ago';return Math.round(h/24)+' days ago';}
+function calc(c){var r=(Array.isArray(c.members)?c.members:[]).map(function(x){return {m:String(x&&x.m||''),n:+(x&&x.n)||0,b:+(x&&x.b)||0};}).sort(function(a,b){return b.n-a.n;});c.rows=r;c.total=r.reduce(function(t,x){return t+x.n;},0);c.bt=r.reduce(function(t,x){return t+x.b;},0);c.lead=r[0]||{m:'',n:0,b:0};c.share=c.total?c.lead.n/c.total:0;c.base=c.bt?c.lead.b/c.bt:0;c.idx=c.base?c.share/c.base:0;return c;}
+function report(){var picks=[],tests=0;S.cases.forEach(function(c){var ex=c.exam;if(!ex||!Array.isArray(ex.members))return;var now={},tn=c.total,t15=0,b15=0;c.rows.forEach(function(x){now[x.m]=x.n;});ex.members.forEach(function(x){t15+=+(x&&x.n)||0;b15+=+(x&&x.b)||0;});if(!tn||!t15||!b15)return;tests++;var lead=ex.members.slice().sort(function(a,b){return (+b.n||0)-(+a.n||0);})[0];ex.members.forEach(function(x){if(x===lead)return;var n=+(x&&x.n)||0,b=+(x&&x.b)||0,e=t15*b/b15;if(e<10||n>e/2)return;var s15=n/t15,sn=(now[String(x.m)]||0)/tn;picks.push({m:String(x.m),use:String(c.use||''),s15:s15,sn:sn,r:sn>s15*1.2?'gained':sn<s15/1.2?'lost':'same'});});});var g=picks.filter(function(x){return x.r==='gained';}).length,l=picks.filter(function(x){return x.r==='lost';}).length;return {tests:tests,picks:picks,gained:g,lost:l,same:picks.length-g-l};}
+function head(){var last=+S.state.lastAt||0,on=last&&(Date.now()-last)<5*3600000;$('dot').className='dot'+(on?' on':'');$('status').textContent=S.err?S.err:!S.ready?'Loading…':last?('Last updated '+ago(last)):'Waiting for the first update.';var ok=S.cases.filter(function(c){return c.total>=30&&c.bt>0;}),hot=ok.filter(function(c){return c.idx>=1.25;}).length;var N=$('nums');N.textContent='';[[S.finds.length,'findings'],[ok.length,'cases counted'],[hot,'blind spots'],[S.fixes.length,'corrections']].forEach(function(x){var d=el('div');d.appendChild(el('b','',x[0]));d.appendChild(el('span','',x[1]));N.appendChild(d);});}
+function finding(f){var d=el('div','card');var top=el('p','k');top.appendChild(el('span','tag',KIND[f.kind]||'Finding'));top.appendChild(document.createTextNode(String(f.field||'')+' · '+ago(+f.at)));d.appendChild(top);d.appendChild(el('h2','',f.title||''));if(f.plain)d.appendChild(el('p','plain',f.plain));if(f.act){d.appendChild(el('p','lab','What someone could do'));d.appendChild(el('p','',f.act));}
+ if(Array.isArray(f.sides)&&f.sides.length){d.appendChild(el('p','lab','Seen from every side'));f.sides.slice(0,5).forEach(function(x){var l=el('p','');l.style.cssText='margin:3px 0;font-size:14.5px';l.appendChild(el('b','',String(x&&x.who||'')+': '));l.appendChild(document.createTextNode(String(x&&x.view||'')));d.appendChild(l);});}
+ if(f.floor&&f.floor.plain){d.appendChild(el('p','lab','After twelve agents worked on it'));d.appendChild(el('p','',String(f.floor.plain)));}
+ if(f.watchNote){d.appendChild(el('p','lab','Latest check'));d.appendChild(el('p','',String(f.watchNote)));}
+ var nums=Array.isArray(f.numbers)?f.numbers:[],src=Array.isArray(f.src)?f.src:[];if(nums.length||f.detail||src.length){var dt=el('details');dt.appendChild(el('summary','','The evidence, and how to repeat it'));if(f.detail)dt.appendChild(el('p','sub',f.detail));nums.slice(0,12).forEach(function(x){dt.appendChild(el('p','row',String(x&&x.k||'')+': '+String(x&&x.v!=null?x.v:'')));});src.slice(0,4).forEach(function(s){var u=String(s&&s.u||'');var p=el('p','row');if(/^https:\/\//.test(u)){var a=el('a','',String(s.t||u).slice(0,120));a.href=u;a.target='_blank';a.rel='noopener';p.appendChild(a);}else p.textContent=String(s&&s.t||'').slice(0,120);dt.appendChild(p);});d.appendChild(dt);}
+ d.appendChild(el('p','sub',f.strength==='conjecture'?'Strength: an idea to check, not yet counted.':'Strength: counted from the published record. It measures attention, not whether it works.'));return d;}
+function caseCard(c){var d=el('div','card');d.appendChild(el('p','k',String(c.field||'')+' · '+String(c.source||'')+' · '+String(c.date||'')));d.appendChild(el('h2','',String(c.family||'')+' for '+String(c.use||'')));var p=el('p','sub');p.appendChild(el('span',c.idx>=1.25?'hot':'','Index '+c.idx.toFixed(2)));p.appendChild(document.createTextNode(' · '+c.lead.m+' has '+Math.round(c.share*100)+'% of '+c.total+' papers for this use, against '+Math.round(c.base*100)+'% of the family as a whole.'));d.appendChild(p);var dt=el('details');dt.appendChild(el('summary','','The counts'));var mx=Math.max(1,c.lead.n);c.rows.forEach(function(r){var e=c.bt?Math.round(c.total*r.b/c.bt):0;dt.appendChild(el('p','row',r.m+' · '+r.n+' · expected '+e));var t=el('div','tr'),i=el('i');i.style.width=Math.max(r.n?1.5:0,r.n/mx*100)+'%';t.appendChild(i);dt.appendChild(t);});if(c.note)dt.appendChild(el('p','sub','Note: '+String(c.note)));if(c.exam&&c.exam.note)dt.appendChild(el('p','sub','History test: '+String(c.exam.note)));if(c.by)dt.appendChild(el('p','sub','Selection: '+String(c.by)));d.appendChild(dt);return d;}
+function view(){var V=$('view');V.textContent='';[0,1,2,3].forEach(function(i){$('t'+i).setAttribute('aria-pressed',S.tab===i?'true':'false');});
+ if(S.tab===0){if(!S.ready&&!S.err){V.appendChild(el('p','sub','Loading the findings…'));return;}if(!S.finds.length){V.appendChild(el('p','sub',S.err?'The findings could not be loaded. Try again in a moment.':'No findings yet.'));return;}S.finds.forEach(function(f){V.appendChild(finding(f));});return;}
+ if(S.tab===1){if(!S.cases.length){V.appendChild(el('p','sub','No cases yet.'));return;}V.appendChild(el('p','sub','Each case asks one question: does the best-known member of a family get more of the attention for this use than it gets in general? An index of 1.25 or more is counted as a blind spot. Every case is kept, including those that go against the idea.'));S.cases.slice().sort(function(a,b){return b.idx-a.idx;}).forEach(function(c){V.appendChild(caseCard(c));});return;}
+ if(S.tab===2){var R=report(),d=el('div','card');d.appendChild(el('h2','','Does the map predict anything?'));if(!R.tests)d.appendChild(el('p','sub','No history test has finished yet. Each one rewinds a case to 2015 and checks whether what was under-studied then gained ground afterwards.'));else{d.appendChild(el('p','plain',R.picks.length?(R.gained+' of '+R.picks.length+' options that were under-studied in 2015 have gained ground since. '+R.same+' stayed the same and '+R.lost+' lost ground.'):'In '+R.tests+' rewound case'+(R.tests===1?'':'s')+', nothing counted as under-studied in 2015.'));d.appendChild(el('p','sub','From '+R.tests+' case'+(R.tests===1?'':'s')+' rewound to 2015. Under-studied means fewer than half the papers its overall record predicted. Gaining ground means its share rose by a fifth or more. With few cases this number means little yet.'));R.picks.slice(0,40).forEach(function(x){d.appendChild(el('p','row',x.m+' for '+x.use+': '+Math.round(x.s15*100)+'% of the papers in 2015, '+Math.round(x.sn*100)+'% now · '+x.r));});}V.appendChild(d);var w=el('div','card');w.appendChild(el('h2','','What we got wrong'));if(!S.fixes.length)w.appendChild(el('p','sub','No corrections recorded yet.'));else{w.appendChild(el('p','sub','Claims that were later corrected. They stay here so the rest can be trusted.'));S.fixes.forEach(function(x){var a=el('p','');a.style.margin='10px 0 2px';a.appendChild(el('b','','We said: '));a.appendChild(document.createTextNode(String(x.claim||'')));w.appendChild(a);var b=el('p','');b.style.margin='0 0 2px';b.appendChild(el('b','','What is true: '));b.appendChild(document.createTextNode(String(x.fix||'')));w.appendChild(b);if(x.how)w.appendChild(el('p','sub','How it was caught: '+String(x.how)));});}V.appendChild(w);return;}
+ var h=el('div','card');h.appendChild(el('h2','','One cycle at a time, four kinds of work'));var ol=el('ol');['Blind spots. It picks a problem and the family of options for it, before looking at any numbers, then counts how many papers each option has. Options with far fewer papers than expected are listed.','Praised, not followed. It looks for a result that many papers cite but few have built on.','History test. It rewinds a case to 2015, sees what was overlooked then, and checks whether those options proved themselves afterwards.','Connections. It looks for an overlooked option with a second, closely tied use, or the same pattern in two fields.'].forEach(function(t){ol.appendChild(el('li','',t));});h.appendChild(ol);h.appendChild(el('p','sub','The machine chooses and counts. It does not run experiments, and a count of papers is not evidence that something works. A finding becomes real only when someone tests it. Nothing here is medical, financial or engineering advice.'));V.appendChild(h);}
+function paint(){head();view();}
+[0,1,2,3].forEach(function(i){$('t'+i).onclick=function(){S.tab=i;view();};});
+paint();setInterval(head,60000);
+fetch('findings.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){j=j||{};S.ready=true;S.state={lastAt:+j.updatedAt||0,runs:+j.runs||0};S.finds=(Array.isArray(j.findings)?j.findings:[]).filter(function(x){return x&&x.title;}).sort(function(a,b){return (+b.at||0)-(+a.at||0);});S.cases=(Array.isArray(j.cases)?j.cases:[]).map(function(x){var c={};for(var k in x)c[k]=x[k];return calc(c);}).filter(function(c){return c.rows.length;});S.fixes=(Array.isArray(j.corrections)?j.corrections:[]).filter(function(x){return x&&x.claim;}).sort(function(a,b){return (+b.at||0)-(+a.at||0);});paint();},function(){S.err='The findings could not be loaded.';paint();});
+})();
+</script>
+
+</body>
+</html>
