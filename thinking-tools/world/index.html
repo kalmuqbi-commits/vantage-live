@@ -1,0 +1,77 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="Where the world stands, from the people who count and not from headlines or algorithms. Every figure has its source."><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=DM+Sans:wght@400;600;700&display=swap"></head><body><title>World today</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{--bg:#F6F3EC;--card:#FFFFFF;--ink:#16181D;--soft:#4A4F59;--line:#D9D4C7;--acc:#C23E18;--acc-ink:#FFFFFF;--tint:#FBE7DF;--good:#166643;--good-bg:#E2F1E9;--bad:#A3271B;--bad-bg:#FBE4E0;--fd:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;--fb:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0B0D13;--card:#151924;--ink:#F2F4F8;--soft:#C3CAD6;--line:#2B3140;--acc:#FF6A3D;--acc-ink:#140806;--tint:#2A1811;--good:#95D5B2;--good-bg:#14291F;--bad:#FF9D8F;--bad-bg:#35150F;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B0D13;--card:#151924;--ink:#F2F4F8;--soft:#C3CAD6;--line:#2B3140;--acc:#FF6A3D;--acc-ink:#140806;--tint:#2A1811;--good:#95D5B2;--good-bg:#14291F;--bad:#FF9D8F;--bad-bg:#35150F;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 var(--fb);margin:0}
+.w{max-width:760px;margin:0 auto;padding-inline:18px;padding-block:18px 28px;display:flex;flex-direction:column;gap:16px}
+.brand{display:flex;align-items:center;gap:9px;font:700 18px var(--fd)}.brand svg{width:28px;height:28px}
+.k{font-size:12.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);margin:0}
+h1{font:800 40px/1.02 var(--fd);letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font:700 23px/1.2 var(--fd);margin:0;text-wrap:balance}
+p{margin:0}.soft{color:var(--soft)}.fine{font-size:14px;color:var(--soft)}
+.box{background:var(--tint);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 15px var(--fb);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.tag{align-self:flex-start;font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:999px}
+.tag.better{background:var(--good-bg);color:var(--good)}.tag.worse{background:var(--bad-bg);color:var(--bad)}
+.big{font:800 30px/1.1 var(--fd);letter-spacing:-.01em;text-wrap:balance}
+.bars{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;font-variant-numeric:tabular-nums}
+.bars span{font-size:14.5px;color:var(--soft)}.bars b{font-size:16px}
+.bar{height:16px;border-radius:8px;background:var(--line);min-width:6px}
+.src a{color:var(--acc);font-weight:600;overflow-wrap:anywhere}
+ul{margin:0;padding-inline-start:20px}li{margin:2px 0}
+</style>
+<div class="w">
+ <div class="brand"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="none" stroke="var(--acc)" stroke-width="2.4"/><path d="M4 15h22M15 4c4 4 4 18 0 22M15 4c-4 4-4 18 0 22" fill="none" stroke="var(--acc)" stroke-width="2"/></svg>World today</div>
+ <p class="k">Behind the feed</p>
+ <h1>Where the world stands.</h1>
+ <p class="soft" style="font-size:19px">Numbers from the people who count, and not from headlines or algorithms. Every figure has its source beside it.</p>
+ <div class="box"><p class="k">The claim being tested</p><h2>As technology ascended, our humanity did too.</h2><p id="score"></p></div>
+ <div class="row" role="group" aria-label="Which measures to show" id="chips"></div>
+ <div id="list" style="display:flex;flex-direction:column;gap:14px"></div>
+ <div class="card"><p class="k">Not here yet</p><p>Schooling, hunger, freedom, connection, loneliness and the climate. Each will be added only with a source that counts it, not with a guess.</p></div>
+ <p class="fine" id="foot"></p>
+</div>
+<script>
+(function(){
+function cmdBar(o){var W=document.createElement('div'),P=document.createElement('div'),F=document.createElement('form'),I=document.createElement('input'),G=document.createElement('button'),ic=document.createElement('span'),st=document.createElement('style'),open=false;
+ st.textContent='#cmd{position:fixed;left:0;right:0;bottom:0;z-index:'+(o.z||40)+';padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--bg,#f6f3ec);border-top:1px solid var(--line,#d9d4c7)}#cmd form{display:flex;align-items:center;gap:8px;max-width:760px;margin:0 auto;background:var(--card,#fff);border:1.5px solid var(--ink,var(--fg,#16181d));border-radius:999px;padding:4px 4px 4px 14px}#cmd form:focus-within{outline:3px solid var(--acc,#c23e18);outline-offset:1px}#cmd .ci{font:700 22px/1 system-ui,sans-serif;color:var(--acc,#c23e18)}#cmd input{flex:1;min-width:0;width:auto;border:0;border-radius:0;box-shadow:none;background:none;color:var(--ink,var(--fg,#16181d));font:inherit;font-size:16px;min-height:40px;outline:none;padding:0;margin:0}#cmd button[type=submit]{min-height:40px;min-width:54px;border-radius:999px;border:0;background:var(--acc,#c23e18);color:var(--acc-ink,#fff);font:inherit;font-weight:700;font-size:15px;cursor:pointer;margin:0;padding:0 14px;width:auto}#cmdp{max-width:760px;margin:0 auto 8px;display:flex;flex-direction:column;gap:6px;max-height:44vh;overflow:auto}#cmdp[hidden]{display:none}#cmdp button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:start;width:100%;min-height:46px;padding:8px 14px;border-radius:14px;border:1px solid var(--line,#d9d4c7);background:var(--card,#fff);color:var(--ink,var(--fg,#16181d));font:inherit;cursor:pointer;margin:0}#cmdp button.top{border:2px solid var(--ink,var(--fg,#16181d))}#cmdp b{font-size:15.5px}#cmdp span{font-size:13.5px;color:var(--soft,#555);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}';
+ document.head.appendChild(st);W.id='cmd';P.id='cmdp';P.hidden=true;F.setAttribute('role','search');I.type='text';I.dir='auto';I.autocomplete='off';I.setAttribute('autocapitalize','off');I.spellcheck=false;I.placeholder=o.hint||'Type a command';I.setAttribute('aria-label','Command bar');I.maxLength=200;G.type='submit';G.textContent='Go';ic.setAttribute('aria-hidden','true');ic.textContent='›';ic.className='ci';
+ F.appendChild(ic);F.appendChild(I);F.appendChild(G);W.appendChild(P);W.appendChild(F);document.body.appendChild(W);
+ function match(){var q=I.value.trim(),lo=q.toLowerCase(),ws=lo.split(/\s+/).filter(Boolean),w=ws[0]||'',all=o.cmds()||[],out=[];
+  all.forEach(function(c){var ks=(c.k+' '+c.t).toLowerCase().split(/[\s:]+/),sc=0;if(!q)sc=1;else{var ex=ks.indexOf(w)>=0;sc=ex?3:(w.length>1&&ks.some(function(k){return k.indexOf(w)===0;}))?2:(lo.length>2&&c.t.toLowerCase().indexOf(lo)>=0)?1:0;if(sc&&!c.arg)sc+=ws.slice(1).filter(function(x){return ks.indexOf(x)>=0;}).length;}if(sc)out.push({c:c,s:sc,rest:c.arg?q.slice(q.toLowerCase().indexOf(w)+w.length).trim():''});});
+  out.sort(function(a,b){return b.s-a.s;});out=out.slice(0,q?5:(o.max||8));if(q&&o.free){var f={free:true,rest:q};if(out[0]&&out[0].s>=3)out.push(f);else out.unshift(f);}return out;}
+ function fire(m){var r=m.rest;I.value='';open=false;paint();try{I.blur();}catch(e){}if(m.free)o.free(r);else m.c.run(r);}
+ function paint(){var list=open?match():[];P.textContent='';if(!list.length){P.hidden=true;return;}P.hidden=false;list.forEach(function(m,i){var b=document.createElement('button'),t=document.createElement('b'),s=document.createElement('span');b.type='button';if(i===0)b.className='top';t.dir='auto';s.dir='auto';t.textContent=m.free?(o.freeLabel||'Do this'):m.c.t;s.textContent=m.free?m.rest:(m.rest||m.c.s||'');b.appendChild(t);if(s.textContent)b.appendChild(s);b.onmousedown=function(e){e.preventDefault();};b.onclick=function(){fire(m);};P.appendChild(b);});}
+ I.onfocus=function(){open=true;paint();};I.oninput=function(){open=true;paint();};I.onblur=function(){setTimeout(function(){if(document.activeElement!==I){open=false;paint();}},180);};
+ F.onsubmit=function(e){e.preventDefault();var l=I.value.trim()?match():[];if(l.length)fire(l[0]);else I.focus();};
+ document.addEventListener('keydown',function(e){var tg=((document.activeElement||{}).tagName||'');if((e.key==='k'&&(e.metaKey||e.ctrlKey))||(e.key==='/'&&!/^(INPUT|TEXTAREA|SELECT)$/.test(tg))){e.preventDefault();I.focus();}else if(e.key==='Escape'&&document.activeElement===I)I.blur();});
+ function fit(){try{var v=window.visualViewport;W.style.bottom=(v?Math.max(0,window.innerHeight-v.height-v.offsetTop):0)+'px';}catch(e){}}
+ if(window.visualViewport){window.visualViewport.addEventListener('resize',fit);window.visualViewport.addEventListener('scroll',fit);}
+ try{document.body.style.paddingBottom=(W.offsetHeight+(o.pad||16))+'px';}catch(e){}
+ return {el:W,focus:function(){I.focus();}};}
+
+var CHECKED='10 December 2026';
+var D=[
+{id:'war',topic:'War',dir:'worse',big:'About twice as many armed conflicts as in 2010.',what:'Armed conflicts in which at least one side is a state',then:['2010',31],now:['2024',61],unit:'',note:'61 is the highest count since records began in 1946. The 2025 count, published in June 2026, went higher again, with 13 wars, the most since 1992.',by:'Uppsala Conflict Data Program',src:[['Uppsala University, June 2025','https://www.uu.se/en/news/2025/2025-06-11-ucdp-sharp-increase-in-conflicts-and-wars'],['Peace Research Institute Oslo, Conflict Trends 1946 to 2024','https://www.prio.org/publications/14453'],['Uppsala University, June 2026','https://www.uu.se/en/news/2026/2026-06-09-ucdp-record-number-of-conflicts-between-states']]},
+{id:'poor',topic:'Poverty',dir:'better',big:'About 4 people in 10 lived in extreme poverty in 1990. Now it is 1 in 10.',what:'Share of the world living on less than 3 dollars a day',then:['1990',43],now:['2025',10],unit:'%',note:'Around 831 million people are still there, and progress is the slowest it has been in more than three decades.',by:'World Bank',src:[['Our World in Data, from World Bank data','https://ourworldindata.org/data-insights/was-the-global-decline-of-extreme-poverty-only-due-to-china'],['World Bank, poverty overview','https://www.worldbank.org/en/topic/poverty/overview'],['World Bank, extreme poverty since 1950','https://data360.worldbank.org/en/int/atlas/extreme-poverty']]},
+{id:'child',topic:'Children',dir:'better',big:'1 child in 11 died before the age of five in 1990. Now it is 1 in 27.',what:'Deaths before age five, for every 1,000 births',then:['1990',93.5],now:['2024',37.4],unit:'',note:'That is still about 13,300 deaths a day, most of them preventable, and the pace of improvement has slowed since 2015.',by:'United Nations group for child mortality estimates',src:[['UNICEF, child survival','https://data.unicef.org/topic/child-survival/']]},
+{id:'life',topic:'Length of life',dir:'better',big:'A newborn can expect to live more than twice as long as in 1900.',what:'Years a newborn can expect to live, world average',then:['1900',32],now:['2023',73],unit:' years',note:'It fell during the pandemic and has returned to about where it was in 2019.',by:'United Nations and Our World in Data',src:[['Our World in Data, life expectancy','https://ourworldindata.org/grapher/life-expectancy'],['United Nations news, October 2026','https://news.un.org/en/story/2026/10/1168515']]}
+],F='all';
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+function draw(){var L=document.getElementById('list');L.textContent='';D.filter(function(d){return F==='all'||d.dir===F;}).forEach(function(d){var c=el('div','card');c.id='m-'+d.id;c.appendChild(el('p','k',d.topic));c.appendChild(el('span','tag '+d.dir,d.dir==='better'?'Better':'Worse'));c.appendChild(el('p','big',d.big));c.appendChild(el('p','soft',d.what));
+  var b=el('div','bars'),mx=Math.max(d.then[1],d.now[1]);[d.then,d.now].forEach(function(r,i){b.appendChild(el('span','',r[0]));var bar=el('div','bar');bar.style.width=Math.max(3,r[1]/mx*100)+'%';if(i===1)bar.style.background=d.dir==='better'?'var(--good)':'var(--bad)';b.appendChild(bar);b.appendChild(el('b','',r[1]+d.unit));});c.appendChild(b);
+  c.appendChild(el('p','',d.note));var s=el('p','fine src','Counted by: '+d.by+'. Sources: ');d.src.forEach(function(x,i){var a=el('a','',x[0]);a.href=x[1];a.target='_blank';a.rel='noopener';s.appendChild(a);if(i<d.src.length-1)s.appendChild(document.createTextNode('; '));});c.appendChild(s);L.appendChild(c);});
+ var C=document.getElementById('chips');C.textContent='';[['all','All '+D.length],['better','Better'],['worse','Worse']].forEach(function(x){var b=el('button','chip',x[1]);b.type='button';b.setAttribute('aria-pressed',F===x[0]?'true':'false');b.onclick=function(){F=x[0];draw();};C.appendChild(b);});}
+var nb=D.filter(function(d){return d.dir==='better';}).length,nw=D.length-nb;
+document.getElementById('score').textContent='Of the '+D.length+' measures here, '+nb+' support it and '+nw+' cut'+(nw===1?'s':'')+' against it. People live longer, fewer children die and far fewer are poor. There are also more wars, not fewer.';
+document.getElementById('foot').textContent='Figures were read from the sources on '+CHECKED+' and are as those sources published them. Four measures are a start, not a verdict on the world. Open a source before you rely on its number.';
+draw();
+cmdBar({hint:'Type a command: war, poverty, better, worse',cmds:function(){var L=D.map(function(d){return {t:d.topic,s:d.big,k:d.id+' '+d.topic.toLowerCase(),run:function(){F='all';draw();var e=document.getElementById('m-'+d.id);if(e)e.scrollIntoView({behavior:'smooth',block:'start'});}};});[['better','Only what got better'],['worse','Only what got worse'],['all','Show everything']].forEach(function(x){L.push({t:x[1],s:'',k:x[0]+' filter show',run:function(){F=x[0];draw();window.scrollTo({top:0,behavior:'smooth'});}});});return L;}});
+})();
+</script>
+</body></html>
