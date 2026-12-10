@@ -116,7 +116,7 @@ function play(kind){try{AC=AC||new (window.AudioContext||window.webkitAudioConte
  if(kind==='seven'){for(r=0;r<3;r++)for(k=0;k<7;k++)tone(t+(r*7+k)*.2,(k===0||k===2||k===4)?196:392,.1,(k===0||k===2||k===4)?.4:.12);}
  else if(kind==='silence'){for(k=0;k<4;k++)tone(t+k*.4,330,.18,.3);for(k=0;k<4;k++)tone(t+(8+k)*.4,k===3?440:330,.18,.3);}
  else{[293.66,311.13,369.99,392,440,392,369.99,311.13,293.66].forEach(function(f,i){tone(t+i*.26,f,.3,.28);});[293.66,349.23,392,415.3,440,523.25,440,349.23,293.66].forEach(function(f,i){tone(t+3+i*.26,f,.3,.28);});}}catch(e){}}
-function say(x){try{var u=new SpeechSynthesisUtterance(x);window.speechSynthesis.cancel();window.speechSynthesis.speak(u);}catch(e){}}
+function say(x){var b=document.activeElement,t=b&&b.tagName==='BUTTON'?b.textContent:null,back=function(){if(t!==null&&b)b.textContent=t;};try{if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)throw 0;var u=new SpeechSynthesisUtterance(x);u.onend=back;u.onerror=back;window.speechSynthesis.cancel();window.speechSynthesis.speak(u);if(t!==null){b.textContent='Reading aloud…';setTimeout(back,Math.min(60000,2500+x.length*75));}}catch(e){if(t!==null){b.textContent='This device cannot read aloud';setTimeout(back,2500);}}}
 var NV=0,AUTO=null;try{AUTO=localStorage.getItem('skipped_auto');}catch(e){}
 function autoOn(){return AUTO===null?INC:AUTO==='1';}
 function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
