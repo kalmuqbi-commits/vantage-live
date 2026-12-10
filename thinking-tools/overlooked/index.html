@@ -20,10 +20,10 @@ p{margin:6px 0}
 .stat{display:flex;align-items:center;gap:8px;font-size:14.5px;margin:10px 0 2px;flex-wrap:wrap}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--mut);flex:none}
 .dot.on{background:var(--ok)}
-.nums{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
-.nums div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 13px;flex:1 1 96px;min-width:0}
-.nums b{display:block;font-size:25px;line-height:1.1;font-variant-numeric:tabular-nums}
-.nums span{font-size:12.5px;color:var(--mut)}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}
+.nums div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 9px;min-width:0}
+.nums b{display:block;font-size:20px;line-height:1.1;font-variant-numeric:tabular-nums}
+.nums span{display:block;font-size:12px;line-height:1.25;color:var(--mut);overflow-wrap:anywhere}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 10px}
 button{font:inherit;font-size:15px;font-weight:600;padding:9px 15px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;min-height:42px}
 button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
@@ -45,7 +45,7 @@ li{margin:6px 0}
 
 <p class="k">Overlooked · updated through the day</p>
 <h1>What research has skipped</h1>
-<p class="sub">A machine reads the published record around the clock and looks for options that were passed over: close relatives of things that work, results that were praised but not followed, and links between fields. Everything here is a question for researchers. None of it is advice, and none of it says that something works.</p>
+<p class="sub">A machine reads the published record around the clock and looks for options that were passed over. Everything here is a question for researchers. None of it is advice, and none of it says that something works.</p>
 <div class="stat"><span class="dot" id="dot"></span><span id="status">Loading…</span></div>
 <div class="nums" id="nums"></div>
 <div class="tabs" role="group" aria-label="View"><button id="t0" aria-pressed="true">Findings</button><button id="t1" aria-pressed="false">Cases</button><button id="t2" aria-pressed="false">Track record</button><button id="t3" aria-pressed="false">How it works</button></div>
