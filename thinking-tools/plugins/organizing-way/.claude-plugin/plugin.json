@@ -1,0 +1,11 @@
+{
+  "name": "organizing-way",
+  "displayName": "The Organizing Way",
+  "version": "0.1.0",
+  "description": "One way to keep many projects in order: number them, check them, group them into a few products, finish each to one standard, and derive new work from any idea through shuffled lenses.",
+  "author": { "name": "Logos" },
+  "homepage": "https://kalmuqbi-commits.github.io/vantage-live/thinking-tools/",
+  "repository": "https://github.com/kalmuqbi-commits/vantage-live",
+  "license": "MIT",
+  "keywords": ["projects", "portfolio", "organizing", "checklist", "ideas", "prompts"]
+}

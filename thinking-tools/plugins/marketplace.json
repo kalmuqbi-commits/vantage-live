@@ -1,0 +1,17 @@
+{
+  "name": "logos-thinking-tools",
+  "owner": { "name": "Logos" },
+  "description": "Skills for keeping many projects in order and deriving new work from one idea.",
+  "plugins": [
+    {
+      "name": "organizing-way",
+      "description": "Number your projects, count completion from checks, fold them into a few products, finish each to one standard, and derive new work through shuffled lenses.",
+      "category": "productivity",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/kalmuqbi-commits/vantage-live.git",
+        "path": "thinking-tools/plugins/organizing-way"
+      }
+    }
+  ]
+}
