@@ -6,7 +6,7 @@ description: >
   merged or erased", "give me one page with everything", or wants a portfolio
   of many projects, tools, pages or documents put in order and kept in order.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Organize projects
@@ -34,6 +34,11 @@ Ask only if a whole area cannot be found.
 | Completion | Worked out from the checks (step 3). |
 | Next step | One action, verb first, small enough to finish in one sitting. |
 | Where | The link or path. |
+| Attached | Links, plugins, files and folders this project needs. Keep the name and where each one is. |
+
+Keep a second, shared list of attachments for the whole register: what every
+project uses (the team folder, the plugin in use, the brand file). Attach those
+once there, not on every row.
 
 ## 3. Nine checks
 
@@ -79,6 +84,7 @@ Deliver one page that fits a phone:
 - Tap a line to see its checks and next step.
 - Let the owner mark "I have seen it" and keep that mark on their device.
 - Order by number, by completion, or by family.
+- Make every total tappable: tapping a number opens what is behind it (by plan and family, by completion band, and check by check with the projects still missing each).
 
 If a page cannot be made, give the same register as a table.
 
