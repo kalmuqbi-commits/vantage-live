@@ -6,7 +6,7 @@ description: >
   merged or erased", "give me one page with everything", or wants a portfolio
   of many projects, tools, pages or documents put in order and kept in order.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Organize projects
@@ -88,7 +88,37 @@ When asked, write a summary for a reader outside the work, in their language:
 five numbers from the register, the products, what happens next. Use only
 figures the register holds.
 
-## 7. Keep it alive
+## 7. Focus, urgency and flow
+
+A register nobody acts on is a list. Add three things that pull the person forward.
+
+- **Due date (optional)** on any project. Show "Due in 3 days", "Due today", "2 days late".
+- **Focus now**: name one project and one check to confirm next. Pick the project
+  due soonest (within seven days, or late); if none has a date, pick the one with
+  the fewest checks left. Never pick a project marked Remove. Offer "skip to another".
+- **On track?** Report two flows and a verdict.
+  - Positive flow: checks confirmed in the last seven days.
+  - Negative flow: projects that are late, or untouched for seven days or more.
+  - Verdict: "On track" (positive only), "Slipping" (negative only), "Both"
+    (say how many need the person), or "Not started this week".
+- A daily goal of three confirmed checks is enough. Count days in a row only
+  when at least one check was confirmed that day.
+
+Use one warm accent colour for the single next action and for what is late, on a
+calm dark or neutral ground. Keep every text contrast at 4.5 to 1 or better.
+
+## 8. Bring the list in from any assistant
+
+When the person keeps their work in another assistant, give them this request to
+paste there, then read the JSON it returns:
+
+"List every project, tool, document or piece of work of mine that you know about.
+Do not invent any. Answer with JSON only:
+{"rows":[{"name":"","what":"","fam":"","plan":"Keep or Merge or Remove","next":"","due":"YYYY-MM-DD or empty"}]}"
+
+Start every imported check as "not known yet". Skip names already in the register.
+
+## 9. Keep it alive
 
 - When something is made, tested or opened, update its row the same day.
 - Keep a dated log: one line per change, newest last.

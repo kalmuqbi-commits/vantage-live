@@ -11,7 +11,7 @@ were built in parallel and had to stay readable on one phone screen.
 
 | Skill | Ask for it like this | What you get |
 | --- | --- | --- |
-| `organize-projects` | "List all my projects, number them, completion %" | One numbered register: what each project is, its family, keep / merge / remove, nine yes-or-no checks, a completion figure worked out from the checks, and one next step each |
+| `organize-projects` | "List all my projects, number them, completion %" | One numbered register: what each project is, its family, keep / merge / remove, nine yes-or-no checks, a completion figure worked out from the checks, one next step each, one project to focus on now, and whether you are on track |
 | `finish-standard` | "Is this page done?" | A pass over one tool or page against a fixed standard, ending in three lists: done, checked how, not checked |
 | `derive-lenses` | "Derive from this idea" | The same idea seen through shuffled lenses (science, engineering, architecture, film, photography, business and more), each as a ready prompt, alone or mixed |
 
@@ -25,6 +25,11 @@ were built in parallel and had to stay readable on one phone screen.
 6. Every tool is finished to the same standard before it is called done.
 7. Any idea can be derived into new work through lenses, shuffled, alone or mixed.
 
+## See it working first
+
+The same method as a page you can fill in, with examples and a three-tap guide:
+https://kalmuqbi-commits.github.io/vantage-live/thinking-tools/organizing-way/
+
 ## What it does not do
 
 - It makes no connection to outside services and stores nothing.
@@ -37,7 +42,7 @@ were built in parallel and had to stay readable on one phone screen.
 In Claude Code:
 
 ```
-/plugin marketplace add https://kalmuqbi-commits.github.io/vantage-live/thinking-tools/plugins/marketplace.json
+/plugin marketplace add kalmuqbi-commits/vantage-live
 /plugin install organizing-way@logos-thinking-tools
 ```
 
