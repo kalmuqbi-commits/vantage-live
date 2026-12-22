@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Your profile and your AIs</title>
+<meta name="description" content="Register a profile on your own device and connect your own AI. Every tool on this site then uses it.">
+<script src="../ai-profile.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:#F4F5F1;--card:#FFFFFF;--ink:#15201A;--soft:#4A554D;--line:#CFD6CB;--acc:#1F6B3A;--acc-ink:#FFFFFF;--bad:#A3261E}
+@media (prefers-color-scheme:dark){:root{--bg:#0F1512;--card:#18211C;--ink:#E9EFEA;--soft:#A9B5AD;--line:#2D3A33;--acc:#63C98A;--acc-ink:#0F1512;--bad:#FF8A80}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 calc(28px + env(safe-area-inset-bottom))}
+main{max-width:680px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+h1{font-size:30px;line-height:1.1;margin:8px 0 0;letter-spacing:-.02em}h2{font-size:20px;margin:0}p{margin:0}
+.lede{color:var(--soft);font-size:17px}.fine{color:var(--soft);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+label{font-weight:600;display:block;margin-bottom:6px}
+input,select{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:inherit;font:inherit;padding:0 12px}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tries{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 2px;scrollbar-width:none}.tries::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;background:transparent;color:inherit;font:inherit;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn{min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--ink);background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+.btn.go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:700}.btn:disabled{opacity:.55}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.ai{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}.ai.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.ai b{overflow-wrap:anywhere}.note{min-height:1.5em}.bad{color:var(--bad)}
+a.back{display:inline-flex;align-items:center;min-height:44px;color:inherit}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="../">Back to the tools</a>
+  <h1>Your profile and your AIs</h1>
+  <p class="lede">Register once on this device and connect your own AI. Every tool on this site then answers through it, fitted to you.</p>
+  <p class="fine" id="inclaude" hidden>You are inside Claude, so the tools already use Claude. You do not need to connect anything here.</p>
+
+  <section class="card" aria-labelledby="h-prof">
+    <h2 id="h-prof">Your profile</h2>
+    <p class="fine">There is no account on a server. Registering means saving this on your own device, where only this browser can read it.</p>
+    <div><label for="pname">Your name, or a name for this profile</label><input id="pname" type="text" maxlength="60" autocomplete="off" dir="auto"><div class="tries" id="t-pname" role="list" aria-label="Ready names, tap one"></div></div>
+    <div><label for="pwho">Who the answers are for</label><input id="pwho" type="text" maxlength="160" autocomplete="off" dir="auto"><div class="tries" id="t-pwho" role="list" aria-label="Ready answers, tap one"></div></div>
+    <div><label for="pgoal">What you want from the tools</label><input id="pgoal" type="text" maxlength="200" autocomplete="off" dir="auto"><div class="tries" id="t-pgoal" role="list" aria-label="Ready answers, tap one"></div></div>
+    <div><label for="plimits">Your limits</label><input id="plimits" type="text" maxlength="200" autocomplete="off" dir="auto"><div class="tries" id="t-plimits" role="list" aria-label="Ready answers, tap one"></div></div>
+    <div class="row"><button class="btn go" id="psave" type="button">Save my profile</button></div>
+    <p class="fine note" id="pnote" role="status"></p>
+  </section>
+
+  <section class="card" aria-labelledby="h-ais">
+    <h2 id="h-ais">Your AIs</h2>
+    <div id="ais" style="display:flex;flex-direction:column;gap:8px"></div>
+    <p class="fine note" id="ainote" role="status"></p>
+  </section>
+
+  <section class="card" aria-labelledby="h-add">
+    <h2 id="h-add">Connect an AI</h2>
+    <div><span style="font-weight:600;display:block;margin-bottom:2px" id="l-kind">Which kind</span><div class="tries" id="kinds" role="group" aria-labelledby="l-kind"></div></div>
+    <div><label for="aname">A name for it</label><input id="aname" type="text" maxlength="40" autocomplete="off" dir="auto"><div class="tries" id="t-aname" role="list" aria-label="Ready names, tap one"></div></div>
+    <div id="basebox" hidden><label for="abase">The address of the AI service</label><input id="abase" type="url" maxlength="200" autocomplete="off" spellcheck="false" inputmode="url"><div class="tries" id="t-abase" role="list" aria-label="Ready addresses, tap one"></div></div>
+    <div><label for="akey">Your key</label><input id="akey" type="password" maxlength="400" autocomplete="off" spellcheck="false"><p class="fine" style="margin-top:6px">You get a key from the AI service you use. It is kept in this browser and sent only to that service. For a model running on your own computer, any word works.</p></div>
+    <div><label for="amodel">The model</label><input id="amodel" type="text" maxlength="120" autocomplete="off" spellcheck="false"><div class="row" style="margin-top:8px"><button class="btn" id="aload" type="button">Load the models this key can use</button></div><div class="tries" id="t-amodel" role="list" aria-label="Models, tap one"></div></div>
+    <div class="row"><button class="btn go" id="aadd" type="button">Test it and connect</button></div>
+    <p class="fine note" id="addnote" role="status"></p>
+  </section>
+
+  <section class="card" aria-labelledby="h-know">
+    <h2 id="h-know">What to know</h2>
+    <p class="fine">Use a key with a spending limit. Anyone who can use this browser on this device can use a saved key, and the AI service charges whoever owns the key.</p>
+    <p class="fine">This site has no server and never receives your key, your profile or your work. Each tool sends your question straight from your browser to the AI service you chose.</p>
+    <p class="fine">Outside Claude the tools cannot search the web, so answers come from what the AI already knows and carry no live sources. Shared features, such as the Builders store, work only inside Claude.</p>
+    <div class="row"><button class="btn" id="forget" type="button">Forget everything on this device</button></div>
+  </section>
+</main>
+<script>
+(function(){
+ var $=function(id){return document.getElementById(id)},T=window.TTAI,kind='anthropic',armed=false;
+ var el=function(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+ function chips(id,list,fn){var b=$(id);b.textContent='';list.forEach(function(v){var c=el('button','chip',v);c.type='button';c.setAttribute('role','listitem');c.onclick=function(){fn(v)};b.appendChild(c)})}
+ if(T.inClaude)$('inclaude').hidden=false;
+ var p=T.profile();$('pname').value=p.name||'';$('pwho').value=p.who||'';$('pgoal').value=p.goal||'';$('plimits').value=p.limits||'';
+ chips('t-pname',['Noor','Sam','Studio of One','Team Logos'],function(v){$('pname').value=v});
+ chips('t-pwho',['A founder with no technical team','A teacher of ten-year-olds','An engineer who wants the short version','A student new to the subject'],function(v){$('pwho').value=v});
+ chips('t-pgoal',['Find what I am missing','Explain it simply, then go deep','Clear thinking before I build','Honest criticism, no flattery'],function(v){$('pgoal').value=v});
+ chips('t-plimits',['Ten minutes a day','No jargon','A small budget','I read on a phone'],function(v){$('plimits').value=v});
+ $('psave').onclick=function(){var v=T.setProfile({name:$('pname').value,who:$('pwho').value,goal:$('pgoal').value,limits:$('plimits').value});$('pnote').textContent=(v.name?v.name+', your':'Your')+' profile is saved on this device. Every tool now fits its answers to it.'};
+ function same(a,b){return a&&b&&a.key===b.key&&a.model===b.model&&a.mode===b.mode&&(a.base||'')===(b.base||'')}
+ function drawAis(){var B=$('ais'),L=T.list(),cur=T.active();B.textContent='';
+  if(cur&&!L.some(function(x){return same(x,cur)}))L=[{id:'',name:cur.name||'Connected earlier',mode:cur.mode,model:cur.model,base:cur.base,key:cur.key}].concat(L);
+  if(!L.length){B.appendChild(el('p','fine','No AI is connected yet. Add one below.'));return}
+  L.forEach(function(a){var on=same(a,cur),d=el('div','ai'+(on?' on':'')),h=el('b',null,a.name||'My AI'),s=el('p','fine',(a.mode==='anthropic'?'Claude, from Anthropic':'At '+(a.base||''))+' · model '+(a.model||'the usual one')+(on?' · in use on every tool':'')),r=el('div','row');d.appendChild(h);d.appendChild(s);
+   if(!on&&a.id){var u=el('button','btn','Use this one');u.type='button';u.onclick=function(){T.use(a.id);$('ainote').textContent=(a.name||'That AI')+' is now used on every tool.';drawAis()};r.appendChild(u)}
+   var t=el('button','btn','Test it');t.type='button';t.onclick=function(){t.disabled=true;$('ainote').className='fine note';$('ainote').textContent='Asking it for one word.';T.test(a).then(function(){$('ainote').textContent=(a.name||'It')+' answered. It works.'},function(e){$('ainote').className='fine note bad';$('ainote').textContent=(e&&e.message)||'It did not answer.'}).then(function(){t.disabled=false})};r.appendChild(t);
+   var x=el('button','btn','Remove');x.type='button';x.onclick=function(){if(a.id)T.remove(a.id);else T.disconnect();$('ainote').textContent='Removed from this device.';drawAis()};r.appendChild(x);d.appendChild(r);B.appendChild(d)})}
+ function setKind(k){kind=k;$('basebox').hidden=k==='anthropic';[].forEach.call($('kinds').children,function(c){c.setAttribute('aria-pressed',String(c.dataset.k===k))});$('t-amodel').textContent='';
+  chips('t-aname',k==='anthropic'?['Claude','Claude, work key','Claude, personal']:['My local model','OpenRouter','Work AI'],function(v){$('aname').value=v})}
+ [['anthropic','Claude, from Anthropic'],['compatible','Another AI, by its address']].forEach(function(k){var c=el('button','chip',k[1]);c.type='button';c.dataset.k=k[0];c.onclick=function(){setKind(k[0])};$('kinds').appendChild(c)});
+ chips('t-abase',['https://api.openai.com/v1','https://openrouter.ai/api/v1','https://api.groq.com/openai/v1','http://localhost:11434/v1'],function(v){$('abase').value=v});
+ function form(){var c={mode:kind,name:$('aname').value.trim(),key:$('akey').value.trim(),model:$('amodel').value.trim(),base:$('abase').value.trim(),max:Number($('amodel').dataset.max)||0},n=$('addnote');n.className='fine note bad';
+  if(!c.key){n.textContent='Paste your key first.';return null}
+  if(kind==='compatible'&&!/^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/)/.test(c.base)){n.textContent='Give the address of the service, starting with https. A model on this computer may use http://localhost.';return null}
+  n.className='fine note';return c}
+ $('aload').onclick=function(){var c=form();if(!c)return;var n=$('addnote');n.textContent='Asking the service which models this key can use.';$('aload').disabled=true;
+  T.models(c).then(function(L){var b=$('t-amodel');b.textContent='';if(!L.length){n.textContent='The service listed no models. Type the model name yourself.';return}
+    L.slice(0,40).forEach(function(m){var ch=el('button','chip',m.id);ch.type='button';ch.setAttribute('role','listitem');ch.title=m.name;ch.onclick=function(){$('amodel').value=m.id;$('amodel').dataset.max=String(m.max||0)};b.appendChild(ch)});n.textContent=L.length+' models. Tap one.'},
+   function(e){n.className='fine note bad';n.textContent=(e&&e.message)||'The models could not be listed. Type the model name yourself.'}).then(function(){$('aload').disabled=false})};
+ $('amodel').oninput=function(){$('amodel').dataset.max=''};
+ $('aadd').onclick=function(){var c=form();if(!c)return;var n=$('addnote');if(kind==='compatible'&&!c.model){n.className='fine note bad';n.textContent='Give the model name, or load the list and tap one.';return}
+  n.textContent='Asking it for one word.';$('aadd').disabled=true;
+  T.test(c).then(function(){var e=T.add(c);$('akey').value='';n.textContent=(e&&e.name||'Your AI')+' is connected and in use on every tool on this site.';drawAis()},function(e){n.className='fine note bad';n.textContent=(e&&e.message)||'It did not answer. Check the key, the address and the model.'}).then(function(){$('aadd').disabled=false})};
+ $('forget').onclick=function(){var b=$('forget');if(!armed){armed=true;b.textContent='Tap again to forget the profile and every key';setTimeout(function(){armed=false;b.textContent='Forget everything on this device'},4000);return}
+  T.forgetAll();armed=false;b.textContent='Forget everything on this device';['pname','pwho','pgoal','plimits'].forEach(function(i){$(i).value=''});$('pnote').textContent='';$('ainote').textContent='Everything was removed from this device.';drawAis()};
+ setKind('anthropic');drawAis();
+})();
+</script>
+</body>
+</html>
